@@ -1,0 +1,26 @@
+# Artefacts générés à la racine et dans les sous-projets
+node_modules/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+
+# Bases de données et backups locaux
+*.db
+*.db-*
+*.db.*
+*.bak-rebuild
+
+# Sorties de debug / logs d'exécution
+output.txt
+*_out.txt
+*_audit.txt
+live-check.txt
+.coverage
+_uvicorn.err
+*.pyc
+__pycache__/
+
+# Outils agents
+.freebuff/
