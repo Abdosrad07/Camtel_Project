@@ -8,11 +8,12 @@ from pathlib import Path
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Base absolue = dossier backend/ (parent de app/), pour que
-# DATABASE_URL relatif pointe toujours vers backend/postrack.db
-# quel que soit le cwd (uvicorn depuis backend/ ou racine).
+# Base absolue = dossier backend/ (parent de app/)
 _BACKEND_DIR = Path(__file__).resolve().parents[2]
-_DEFAULT_DB_URL = f"sqlite:///{(_BACKEND_DIR / 'postrack.db').as_posix()}"
+# Base commune partagee avec Camtel-Pulse : <repo>/shared/camtel_shared.db
+_REPO_ROOT = _BACKEND_DIR.parent.parent
+_SHARED_DB = (_REPO_ROOT / 'shared' / 'camtel_shared.db').as_posix()
+_DEFAULT_DB_URL = f"sqlite:///{_SHARED_DB}"
 
 
 class Settings(BaseSettings):

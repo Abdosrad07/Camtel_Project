@@ -90,6 +90,8 @@ def create_user(
         link_pos(db, user_id=user.id, pos_id=posid)
 
     db.refresh(user)
+    from app.services.user_sync_service import sync_user_to_camtel
+    sync_user_to_camtel(db, user)
     return _apply_partner_name(db, user)
 
 
@@ -159,6 +161,8 @@ def update_user(
     db.add(user)
     db.commit()
     db.refresh(user)
+    from app.services.user_sync_service import sync_user_to_camtel
+    sync_user_to_camtel(db, user)
     return _apply_partner_name(db, user)
 
 
@@ -180,6 +184,12 @@ def delete_user(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Vous ne pouvez pas supprimer votre propre compte.",
         )
+    from app.services.user_sync_service import sync_user_to_camtel
+    user.is_active = False
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    sync_user_to_camtel(db, user)
     db.delete(user)
     db.commit()
     return None

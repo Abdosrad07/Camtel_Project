@@ -386,6 +386,7 @@ class AccountService {
         );
 
         let demandeId;
+        let createdAccount = null;
         await db.sequelize.transaction(async (transaction) => {
             await this.validateAccountReferences(
                 { role_id: roleId, zone_id: payload.zone_id },
@@ -422,9 +423,14 @@ class AccountService {
                 telephone: account.telephone,
                 statut: 'EN_ATTENTE'
             }, { transaction });
+            createdAccount = account;
             demandeId = demande.id;
         });
 
+        if (createdAccount) {
+            const { syncUserToPostrack } = require('./postrackSyncService');
+            syncUserToPostrack(createdAccount).catch(() => {});
+        }
         return this.getDemande(demandeId);
     }
 
@@ -597,6 +603,7 @@ class AccountService {
         );
         const temporaryPassword = this.generateTemporaryPassword();
         let userId;
+        let createdUser = null;
 
         await db.sequelize.transaction(async (transaction) => {
             await this.validateAccountReferences({ role_id: roleId }, transaction, { requireRole: true });
@@ -616,6 +623,7 @@ class AccountService {
                 must_change_password: true
             }, { transaction });
             userId = user.id;
+            createdUser = user;
 
             await this.recordAudit({
                 utilisateur_id: actor.id,
@@ -625,6 +633,11 @@ class AccountService {
                 details: { email, matricule, role_id: roleId, centre_id: centreId, chef_operationnel_id: chefOperationnelId, source: 'administration' }
             }, transaction);
         });
+
+        if (createdUser) {
+            const { syncUserToPostrack } = require('./postrackSyncService');
+            syncUserToPostrack(createdUser).catch(() => {});
+        }
 
         const user = await this.getUser(userId);
         const emailNotification = await emailService.sendAccountCreated({
@@ -764,6 +777,11 @@ class AccountService {
                 }
             }, transaction);
         });
+
+        if (statut === 'APPROUVEE' && demande.user) {
+            const { syncUserToPostrack } = require('./postrackSyncService');
+            syncUserToPostrack(await demande.user.reload()).catch(() => {});
+        }
 
         const result = await this.getDemande(demande.id);
         const emailNotification = await emailService.sendAccountDecision({

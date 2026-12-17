@@ -6,6 +6,7 @@ micro-zones geographiques (table `micro_zones`).
 """
 from sqlalchemy import (
     Column, Integer, String, DateTime, Boolean, Float, ForeignKey, Date, JSON,
+    Numeric,
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -46,6 +47,16 @@ class Partner(Base):
     # Perimetre global du partenaire (polygone GeoJSON) fourni par le client.
     # NULL tant qu'aucune geometrie n'est communiquee.
     territory_geojson = Column(JSON, nullable=True)
+
+    # --- Colonnes partagees avec Camtel-Pulse (base commune) -------------
+    # La table `partners` est le référentiel unique DA/Partenaire : ces
+    # colonnes portent les donnees du volet financier (Camtel fait foi
+    # pour l'identite). POSTrack ne les alimente pas mais les conserve.
+    centre_id = Column(String(36), nullable=True)
+    region = Column(String(100), nullable=True)
+    code_zone = Column(String(50), nullable=True)
+    objectif_mensuel = Column(Numeric(15, 2), nullable=True, default=0)
+    updated_at = Column(DateTime(timezone=True), nullable=True, onupdate=func.now())
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 

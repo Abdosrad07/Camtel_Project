@@ -116,6 +116,8 @@ def create_user(payload: UserCreate, db: Session = Depends(get_db),
         link_partner(db, user.id, pid)
     for posid in payload.pos_ids:
         link_pos(db, user.id, posid)
+    from app.services.user_sync_service import sync_user_to_camtel
+    sync_user_to_camtel(db, user)
     return user
 
 
@@ -135,4 +137,7 @@ def update_user(user_id: int, payload: UserUpdate, db: Session = Depends(get_db)
     target = user_crud.get(db, user_id)
     if not target:
         raise NotFoundError("Utilisateur introuvable.")
-    return user_crud.update(db, target, payload.model_dump(exclude_unset=True))
+    updated = user_crud.update(db, target, payload.model_dump(exclude_unset=True))
+    from app.services.user_sync_service import sync_user_to_camtel
+    sync_user_to_camtel(db, updated)
+    return updated

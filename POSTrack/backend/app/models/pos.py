@@ -2,7 +2,7 @@
 import enum
 from sqlalchemy import (
     Column, Integer, String, ForeignKey, DateTime, Date, Enum as SAEnum,
-    UniqueConstraint, Index, JSON, Float,
+    UniqueConstraint, Index, JSON, Float, text,
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -58,8 +58,8 @@ class POS(Base):
     dsm_id = Column(Integer, ForeignKey("dsm.id"), nullable=False, index=True)
     holder_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
-    type_pos = Column(SAEnum(TypePos), nullable=False, default=TypePos.NOUVEAU)
-    status = Column(SAEnum(StatutPos), nullable=False, default=StatutPos.ACTIF)
+    type_pos = Column(SAEnum(TypePos), nullable=False, default=TypePos.NOUVEAU, server_default=text("'NOUVEAU'"))
+    status = Column(SAEnum(StatutPos), nullable=False, default=StatutPos.ACTIF, server_default=text("'ACTIF'"))
 
     # Stock SIM concerne au POS : stock_initial est fixe une fois (valeur
     # de depart), stock_actuel est mutable et decremente en continu par
@@ -79,8 +79,20 @@ class POS(Base):
     # import Excel (section 3.10) : stockage JSON generique.
     donnees_additionnelles = Column(JSON, nullable=True)
 
-    date_creation = Column(Date, nullable=False)
-    date_expiration = Column(Date, nullable=False)
+    # --- Colonnes partagees avec Camtel-Pulse (base commune) -------------
+    # La table `pos` est le référentiel unique POS : ces colonnes portent
+    # les donnees du volet financier (codes reseau, telephone, contact,
+    # date d'adhesion). Camtel fait foi pour l'identite.
+    zone_id = Column(String(36), nullable=True)
+    numero_telephone = Column(String(20), nullable=True)
+    code_dsm = Column(String(50), nullable=True)
+    code_zone = Column(String(50), nullable=True)
+    raison_sociale = Column(String(150), nullable=True)
+    contact = Column(String(50), nullable=True)
+    date_adhesion = Column(Date, nullable=True)
+
+    date_creation = Column(Date, nullable=False, server_default=text("(date('now'))"))
+    date_expiration = Column(Date, nullable=False, server_default=text("(date('now','+1 year'))"))
     date_derniere_reconduction = Column(Date, nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())

@@ -413,6 +413,8 @@ router.patch('/operationnels/:userId/statut', authorize('chef_operationnel'), as
 
         const previousStatus = operationnel.statut || 'actif';
         await operationnel.update({ statut });
+        const { syncUserToPostrack } = require('../services/postrackSyncService');
+        syncUserToPostrack(operationnel.reload()).catch(() => {});
 
         await auditService.add({
             utilisateur_id: req.user.id,

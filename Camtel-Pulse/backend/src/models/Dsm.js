@@ -1,15 +1,20 @@
+// Dsm = DSM du volet financier. La table physique `dsm` est PARTAGEE
+// avec POSTrack (base commune) : `partner_id` remplace l'ancien `da_id`,
+// `full_name` remplace `nom`, et `matricule` (requis par POSTrack) est
+// genere automatiquement quand Camtel cree un DSM.
+const crypto = require('crypto');
+
 module.exports = (sequelize, DataTypes) => {
   const Dsm = sequelize.define('Dsm', {
     id: {
-      type: DataTypes.STRING(36),
+      type: DataTypes.INTEGER,
       primaryKey: true,
-      allowNull: false,
-      defaultValue: DataTypes.UUIDV4
+      autoIncrement: true
     },
     da_id: {
-      type: DataTypes.STRING(36),
+      type: DataTypes.INTEGER,
       allowNull: false,
-      references: { model: 'da', key: 'id' }
+      field: 'partner_id'
     },
     zone_id: {
       type: DataTypes.STRING(36),
@@ -18,6 +23,11 @@ module.exports = (sequelize, DataTypes) => {
     },
     nom: {
       type: DataTypes.STRING(150),
+      allowNull: false,
+      field: 'full_name'
+    },
+    matricule: {
+      type: DataTypes.STRING(50),
       allowNull: false
     },
     numero_telephone: {
@@ -68,6 +78,15 @@ module.exports = (sequelize, DataTypes) => {
     tableName: 'dsm',
     underscored: true,
     timestamps: true
+  });
+
+  // POSTrack exige un matricule unique sur chaque DSM ; Camtel ne le
+  // saisit pas, on en genere un stable a partir du code reseau.
+  Dsm.beforeValidate(async (dsm) => {
+    if (!dsm.matricule) {
+      const base = dsm.code_dsm || `DSM-${dsm.da_id || 'X'}`;
+      dsm.matricule = `${base}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`.slice(0, 50);
+    }
   });
 
   Dsm.associate = function associate(models) {

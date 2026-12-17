@@ -14,7 +14,7 @@ module.exports = (sequelize, DataTypes) => {
     da_id: {
       type: DataTypes.STRING(36),
       allowNull: false,
-      references: { model: 'da', key: 'id' }
+      references: { model: 'partners', key: 'id' }
     },
     statut: {
       type: DataTypes.STRING(20),

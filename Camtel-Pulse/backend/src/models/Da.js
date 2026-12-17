@@ -1,14 +1,20 @@
+// Da = partenaire du volet financier. La table physique est `partners`,
+// PARTAGEE avec POSTrack (base commune camtel_shared.db) : les colonnes
+// portent a la fois le referentiel finance (Camtel fait foi pour
+// l'identite) et les donnees techniques POSTrack (responsable, zones,
+// perimetre...). Les ids sont des INTEGER auto-increment (convention
+// POSTrack) ; les UUID historiques ont ete remappes par la migration
+// tools/migrate_to_shared_db.py.
 module.exports = (sequelize, DataTypes) => {
     const Da = sequelize.define('Da', {
         id: {
-            type: DataTypes.STRING(36),
+            type: DataTypes.INTEGER,
             primaryKey: true,
-            allowNull: false,
-            defaultValue: DataTypes.UUIDV4
+            autoIncrement: true
         },
         centre_id: {
             type: DataTypes.STRING(36),
-            allowNull: false,
+            allowNull: true,
             references: {
                 model: 'centre',
                 key: 'id'
@@ -21,7 +27,8 @@ module.exports = (sequelize, DataTypes) => {
         },
         nom: {
             type: DataTypes.STRING(150),
-            allowNull: false
+            allowNull: false,
+            field: 'name'
         },
         region: {
             type: DataTypes.STRING(100),
@@ -30,7 +37,7 @@ module.exports = (sequelize, DataTypes) => {
         numero_sim: {
             type: DataTypes.STRING(50),
             allowNull: true,
-            unique: true
+            field: 'master_sim_number'
         },
         code_zone: {
             type: DataTypes.STRING(50),
@@ -52,10 +59,11 @@ module.exports = (sequelize, DataTypes) => {
         active: {
             type: DataTypes.BOOLEAN,
             allowNull: false,
-            defaultValue: true
+            defaultValue: true,
+            field: 'is_active'
         }
     }, {
-        tableName: 'da',
+        tableName: 'partners',
         underscored: true,
         timestamps: true
     });

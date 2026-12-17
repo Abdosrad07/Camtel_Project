@@ -9,7 +9,7 @@ module.exports = (sequelize, DataTypes) => {
     da_id: {
       type: DataTypes.STRING(36),
       allowNull: true,
-      references: { model: 'da', key: 'id' }
+      references: { model: 'partners', key: 'id' }
     },
     dsm_id: {
       type: DataTypes.STRING(36),

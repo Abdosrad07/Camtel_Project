@@ -248,6 +248,8 @@ class SuperAdminService {
         },
       }, transaction);
     });
+    const { syncUserToPostrack } = require('./postrackSyncService');
+    syncUserToPostrack(user).catch(() => {});
     const emailNotification = await emailService.sendAccountCreated({
       email, name: nomComplet, temporaryPassword,
     });
@@ -271,6 +273,8 @@ class SuperAdminService {
     const admin = await this.findAdmin(id);
     const before = admin.statut;
     await admin.update({ statut });
+    const { syncUserToPostrack } = require('./postrackSyncService');
+    syncUserToPostrack(admin.reload()).catch(() => {});
     await auditService.add({
       utilisateur_id: actor.id,
       action: statut === 'actif' ? 'admin_active' : 'admin_suspendu',
@@ -291,6 +295,8 @@ class SuperAdminService {
       must_change_password: true,
       statut: 'actif',
     });
+    const { syncUserToPostrack } = require('./postrackSyncService');
+    syncUserToPostrack(admin.reload()).catch(() => {});
     await auditService.add({
       utilisateur_id: actor.id,
       action: 'mot_de_passe_admin_reinitialise',

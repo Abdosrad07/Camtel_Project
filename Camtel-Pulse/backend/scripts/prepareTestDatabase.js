@@ -4,7 +4,7 @@ const path = require('path');
 const backendRoot = path.resolve(__dirname, '..');
 const source = process.env.DB_STORAGE
   ? path.resolve(process.env.DB_STORAGE)
-  : path.join(backendRoot, 'camtel_pulse.db');
+  : path.resolve(backendRoot, '..', '..', 'shared', 'camtel_shared.db');
 const target = process.env.TEST_DB_STORAGE
   ? path.resolve(process.env.TEST_DB_STORAGE)
   : path.join(backendRoot, 'camtel_pulse.test.db');
